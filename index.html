@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puppy &amp; Kitty Points</title>
+<meta name="theme-color" content="#ffd257">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puntitos">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón, tierno, como un juego de mascotas virtual entre dos personas
+   IDEA: un tamagotchi doble con su tiendita de premios; el clima de la página es tu ánimo
+   PICTURE: perrito y gatito dibujados en SVG que cambian de cara, orejas, cola y accesorios por nivel
+   COLOUR and TYPE: el fondo entero cambia por nivel (tormenta gris → beige → durazno → sol → rosa fiesta); Fredoka + Nunito
+   LAYOUT: mascotas lado a lado arriba, acción rápida, tiendita en estantes, canjes, historial, ajustes */
+:root{color-scheme:light dark;
+--bg:light-dark(#e6e1d8,#26241f);--card:light-dark(#f6f3ec,#322f29);--ink:light-dark(#3a3630,#ece6da);--soft:light-dark(#00000014,#ffffff17);
+--btn:#8a7f6e;--btnInk:#fff;--line:light-dark(#0000001f,#ffffff24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-mood="0"]{--bg:light-dark(#59606e,#1c2028);--card:light-dark(#6b7383,#282d37);--ink:#eef0f4;--btn:#a9bfe0;--btnInk:#1c2433;--soft:#ffffff1a;--line:#ffffff2e}
+body[data-mood="1"]{--bg:light-dark(#e6e1d8,#26241f);--card:light-dark(#f6f3ec,#322f29);--ink:light-dark(#3a3630,#ece6da);--btn:#8a7f6e;--btnInk:#fff}
+body[data-mood="2"]{--bg:light-dark(#ffe3b8,#2b2116);--card:light-dark(#fff6e7,#3a2c1c);--ink:light-dark(#3b2a14,#fbe9cf);--btn:#e2862b;--btnInk:#fff}
+body[data-mood="3"]{--bg:light-dark(#ffd257,#2e2408);--card:light-dark(#fff5cf,#3f3210);--ink:light-dark(#3a2a00,#fff0c2);--btn:#d9481a;--btnInk:#fff}
+body[data-mood="4"]{--bg:light-dark(#ff8fbd,#3a1027);--card:light-dark(#ffe6f1,#4d1836);--ink:light-dark(#4a0d2b,#ffe3f0);--btn:#b0124f;--btnInk:#fff}
+body[data-who="kitty"][data-mood="0"]{--bg:light-dark(#8a6f7d,#241a20);--card:light-dark(#9b8090,#2f232a);--ink:#fbeff5;--btn:#f3b6d0;--btnInk:#3a1f2c;--soft:#ffffff1a;--line:#ffffff2e}
+body[data-who="kitty"][data-mood="1"]{--bg:light-dark(#fbd0e2,#2c1a23);--card:light-dark(#fff2f7,#3a2430);--ink:light-dark(#4a1f33,#f9e1ec);--btn:#d0579a;--btnInk:#fff}
+body[data-who="kitty"][data-mood="2"]{--bg:light-dark(#ffc8dd,#331a26);--card:light-dark(#fff0f6,#43212f);--ink:light-dark(#4d1530,#ffe3ef);--btn:#e0528f;--btnInk:#fff}
+body[data-who="kitty"][data-mood="3"]{--bg:light-dark(#ff9fc8,#3a1229);--card:light-dark(#ffe8f2,#4d1838);--ink:light-dark(#4a0d2b,#ffe3f0);--btn:#c2185b;--btnInk:#fff}
+body[data-who="kitty"][data-mood="4"]{--bg:light-dark(#ff6fae,#40102c);--card:light-dark(#ffe1ee,#55163c);--ink:light-dark(#3f0824,#ffe3f0);--btn:#9c0f4c;--btnInk:#fff}
+body[data-who="kitty"][data-mood="3"] .sky{background:radial-gradient(circle at 88% -6%,#ffe3f0 0 70px,#ffffff55 71px,transparent 40%)}
+body[data-who="kitty"] .gerr{color:#a3124f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .8s,color .8s}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+body[data-mood="0"] .sky{background:repeating-linear-gradient(105deg,transparent 0 22px,#ffffff14 22px 23px);background-size:200px 200px;animation:rain .6s linear infinite}
+body[data-mood="2"] .sky{background:radial-gradient(circle at 85% -10%,#ffffff66,transparent 45%)}
+body[data-mood="3"] .sky{background:radial-gradient(circle at 88% -6%,#fff7c9 0 70px,#ffffff55 71px,transparent 40%)}
+body[data-mood="4"] .sky{background-image:radial-gradient(#ffd34d 2px,transparent 3px),radial-gradient(#ffffff 2px,transparent 3px);background-size:90px 90px,130px 130px;background-position:0 0,40px 60px;animation:conf 9s linear infinite;opacity:.7}
+@keyframes rain{to{background-position:-60px 200px}}
+@keyframes conf{to{background-position:0 900px,40px 1360px}}
+main,header,nav{position:relative;z-index:1}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:28px;margin-bottom:14px}h3{font-size:20px}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header.band{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:8px}
+.mood{font-weight:800;opacity:.85}
+.bell{position:relative;background:var(--card);color:var(--ink);border:0;border-radius:999px;min-height:44px;padding:0 16px;font:700 15px Nunito;cursor:pointer}
+.bell b{background:var(--btn);color:var(--btnInk);border-radius:999px;padding:1px 8px;margin-left:6px;font-size:13px}
+.bell b:empty{display:none}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:0 max(5vw,16px) 4px;max-width:1240px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px;background:var(--soft)}
+.pets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pet{background:var(--card);border-radius:28px;padding:18px 18px 22px;display:grid;gap:6px;text-align:center;position:relative;overflow:hidden;transition:background .8s}
+.pet.me{outline:3px solid var(--btn);outline-offset:-3px}
+.pet .fig{min-height:clamp(150px,26vw,260px);position:relative}
+.pet .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.pet .who{font-weight:800;opacity:.8;font-size:15px}
+.pet .pts{font:700 clamp(40px,7vw,64px)/1 Fredoka;font-variant-numeric:tabular-nums}
+.pet .unit{font-size:14px;opacity:.75;font-weight:700}
+.pet .tier{font:600 19px Fredoka}
+.meter{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px auto 0;width:min(260px,90%)}
+.meter i{display:block;height:100%;background:var(--btn);border-radius:99px;transition:width .6s}
+.next{font-size:13px;opacity:.75}
+.tagme{position:absolute;top:14px;left:14px;background:var(--btn);color:var(--btnInk);font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px}
+.card{background:var(--card);border-radius:24px;padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+label{font-weight:700;font-size:14px;display:block;margin:10px 0 4px}
+input,select,textarea{font:16px Nunito;width:100%;min-height:44px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:light-dark(#ffffffb0,#00000033);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 15px Nunito;cursor:pointer}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--btn);color:var(--btnInk);font:800 16px Nunito;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.prize{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:8px;align-content:start;position:relative;border-bottom:8px solid var(--soft)}
+.prize .price{justify-self:start;background:var(--btn);color:var(--btnInk);font:700 18px Fredoka;padding:4px 12px 4px 22px;border-radius:8px 999px 999px 8px;white-space:nowrap;position:relative}
+.prize .price::before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--card)}
+.prize p{margin:0;font-size:14px;opacity:.8}
+.prize .for{font-size:13px;font-weight:700;opacity:.7}
+.prize .x{position:absolute;top:8px;right:8px;background:transparent;border:0;color:var(--ink);opacity:.55;cursor:pointer;min-width:44px;min-height:44px;font:700 14px Nunito}
+.prize .short{font-size:13px;font-weight:700;opacity:.7}
+.empty{opacity:.75;font-size:15px}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.feed li{background:var(--card);border-radius:16px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.feed .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 16px Fredoka;background:var(--soft)}
+.feed .ic.add{background:#3bb273;color:#fff}.feed .ic.remove{background:#d94a4a;color:#fff}.feed .ic.reset{background:#f0b400;color:#2b1d00}.feed .ic.redeem{background:var(--btn);color:var(--btnInk)}
+.feed small{opacity:.7;white-space:nowrap}
+.feed .new{box-shadow:0 0 0 3px var(--btn)}
+.mini{background:transparent;border:0;color:var(--ink);text-decoration:underline;font:700 13px Nunito;cursor:pointer;min-height:32px}
+.claim{background:var(--card);border-radius:24px;padding:22px;margin-bottom:18px}
+.claim .seg button{min-height:56px;font-size:17px}
+.banner{background:var(--btn);color:var(--btnInk);border-radius:18px;padding:14px 18px;font-weight:700;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.banner button{background:#ffffff33;color:inherit;border:0;border-radius:99px;min-height:40px;padding:0 14px;font:800 14px Nunito;cursor:pointer}
+.toasts{position:fixed;right:16px;bottom:16px;left:16px;display:grid;justify-items:end;gap:8px;z-index:9;pointer-events:none}
+.toast{pointer-events:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;font-weight:700;box-shadow:0 8px 30px #0004;display:flex;gap:12px;align-items:center;animation:pop .35s ease-out}
+.toast button{background:transparent;border:2px solid currentColor;color:inherit;border-radius:99px;font:800 13px Nunito;min-height:34px;padding:0 10px;cursor:pointer}
+@keyframes pop{from{transform:translateY(20px);opacity:0}}
+.note{font-size:13px;opacity:.75;margin:6px 0 0}
+.status{font-size:14px;font-weight:700;margin:0 0 12px;opacity:.85}
+.status:empty{display:none}
+.tail{animation:wag var(--wag,0s) ease-in-out infinite alternate}
+.bob{animation:bob var(--bob,0s) ease-in-out infinite alternate}
+.drop{animation:fall 1s linear infinite}
+.float{animation:flt 2.4s ease-in-out infinite}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes bob{to{transform:translateY(-6px)}}
+@keyframes fall{from{transform:translateY(0);opacity:1}to{transform:translateY(26px);opacity:0}}
+@keyframes flt{50%{transform:translateY(-8px)}}
+body[data-mood="0"] input,body[data-mood="0"] select{background:#00000030}
+#gate{position:relative;z-index:1;padding:clamp(16px,4vw,44px) max(5vw,16px);max-width:760px;margin:0 auto}
+.gatecard{background:var(--card);border-radius:28px;padding:clamp(18px,3vw,30px)}
+.gpets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.gpet{background:var(--soft);border:3px solid transparent;border-radius:24px;padding:12px 10px 16px;display:grid;gap:4px;justify-items:center;cursor:pointer;color:var(--ink);font:inherit;text-align:center}
+.gpet:hover{border-color:var(--btn)}
+.gfig{position:relative;width:100%;aspect-ratio:1;max-height:220px;display:block}
+.gfig svg,.gmini svg{position:absolute;inset:0;width:100%;height:100%}
+.gpet b{font:600 21px Fredoka}.gpet small{opacity:.75;font-weight:700;font-size:14px}
+.ghead{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.gmini{position:relative;width:72px;height:72px;flex:none}
+.gerr{color:#b3261e;font-weight:800;min-height:1.3em;margin:10px 0 0}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+body.locked main,body.locked .hbtns{display:none}
+body:not(.locked) #gate{display:none}
+@media(prefers-reduced-motion:reduce){*,.sky{animation:none!important;transition:none!important}}
+.quick{display:grid;gap:8px;margin-top:10px}
+.qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.q{min-height:52px;border-radius:16px;border:0;font:700 20px Fredoka;cursor:pointer}
+.q.plus{background:var(--btn);color:var(--btnInk)}
+.q.minus{background:var(--soft);color:var(--ink)}
+.q:disabled{opacity:.4;cursor:not-allowed}
+.q:active{transform:scale(.95)}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;margin-top:14px}
+.fold>summary{font:600 24px Fredoka;cursor:pointer;list-style:none;padding:6px 0}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:" ▾";font-size:18px;opacity:.6}
+.fold[open]>summary::after{content:" ▴"}
+.fold{padding-top:8px;padding-bottom:8px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pets{gap:10px}.pet{padding:12px 10px 16px;border-radius:22px}.pet .tier{font-size:16px}h2{font-size:24px}}
+</style>
+</head>
+<body data-mood="1" class="locked">
+<div class="sky" aria-hidden="true"></div>
+<header class="band">
+  <div>
+    <h1>Good Puppy &amp; Good Kitty Points</h1>
+    <div class="mood" id="moodLine">Cargando a las mascotas…</div>
+  </div>
+  <div class="hbtns"><button class="bell" id="bell" type="button" aria-label="Novedades">Novedades<b id="bellCount"></b></button><button class="bell" id="logout" type="button">Salir</button></div>
+</header>
+<div id="gate"></div>
+<main>
+<section class="band" id="puntos">
+  <p class="status" id="status"></p>
+  <div id="banner"></div>
+  <div class="pets">
+    <article class="pet me"><span class="tagme">Tú</span><div id="myView"></div></article>
+    <article class="pet"><div id="partnerView"></div>
+      <div class="quick">
+        <input id="reason" maxlength="120" placeholder="¿Por qué? (opcional)" aria-label="Motivo">
+        <div class="qrow">
+          <button type="button" class="q plus" data-q="1">+1</button><button type="button" class="q plus" data-q="5">+5</button><button type="button" class="q plus" data-q="10">+10</button>
+        </div>
+        <div class="qrow">
+          <button type="button" class="q minus" data-q="-1">−1</button><button type="button" class="q minus" data-q="-5">−5</button><button type="button" class="q minus" data-q="-10">−10</button>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="band" id="tiendita">
+  <h2>Tiendita</h2>
+  <ul class="feed" id="pending" style="margin-bottom:14px"></ul>
+  <div class="shop" id="shop"></div>
+  <form class="addrow" id="prizeForm" autocomplete="off">
+    <input id="pName" maxlength="60" required placeholder="Nuevo premio, ej. masaje 15 min" aria-label="Premio">
+    <input id="pCost" type="number" min="1" max="10000" required placeholder="pts" inputmode="numeric" aria-label="Costo en puntos">
+    <button class="btn" type="submit">Agregar</button>
+  </form>
+  <p class="note" id="ideas"></p>
+</section>
+
+<details class="band fold" id="historial">
+  <summary>Historial</summary>
+  <ul class="feed" id="feed" style="margin-top:12px"></ul>
+</details>
+
+<details class="band fold" id="ajustes">
+  <summary>Ajustes y avisos</summary>
+  <div class="grid2" style="margin-top:12px">
+    <div style="display:grid;gap:18px">
+    <form class="card" id="meForm" autocomplete="off">
+      <h3>Tu perfil</h3>
+      <label for="nick">Cómo te llamamos</label>
+      <input id="nick" maxlength="30" placeholder="Emi">
+      <label for="email">Tu correo (para que te avisen)</label>
+      <input id="email" type="email" maxlength="120" placeholder="tu@correo.com">
+      <div class="row"><button class="btn" type="submit">Guardar</button><button class="btn ghost" type="button" id="logoutB">Cerrar sesión</button></div>
+    </form>
+    <form class="card" id="pwForm" autocomplete="off">
+      <h3>Cambiar mi contraseña</h3>
+      <label for="pwCur">Contraseña actual</label><input id="pwCur" type="password" autocomplete="current-password" required>
+      <label for="pwNew">Nueva contraseña</label><input id="pwNew" type="password" autocomplete="new-password" required>
+      <div class="row"><button class="btn" type="submit">Cambiar</button></div>
+    </form>
+    </div>
+    <div class="card">
+      <h3>Avisos</h3>
+      <p class="note" style="font-size:15px;opacity:.9">Con la página abierta (aunque esté en otra pestaña) cada punto o canje de tu pareja te llega al momento. Al volver, te dice lo que pasó mientras no estabas. En iPhone, agrégala a la pantalla de inicio para recibir avisos.</p>
+      <div id="deskBox"></div>
+      <div hidden><input type="checkbox" id="mailToggle"><p id="mailNote"></p></div>
+      <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="soundToggle" checked style="width:22px;min-height:22px"> Sonidito con cada aviso</label>
+    </div>
+  </div>
+</details>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script type="module" src="backend.js"></script>
+<script type="module">
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PET = {
+  puppy:{label:'Perrito', unit:'good puppy points', short:'puppy points', tiers:['Perrito regañado','Perrito aburrido','Perrito contento','Perrito feliz','Perrito estrella']},
+  kitty:{label:'Gatito', unit:'good kitty points', short:'kitty points', tiers:['Gatito enojado','Gatito indiferente','Gatito ronroneando','Gatito feliz','Gatito consentido']}
+};
+const TMIN = [-Infinity, 0, 20, 50, 100];
+const tierOf = p => p >= 100 ? 4 : p >= 50 ? 3 : p >= 20 ? 2 : p >= 0 ? 1 : 0;
+const other = p => p === 'puppy' ? 'kitty' : 'puppy';
+const IDEAS = [['Elegir la peli',10],['Masaje de 15 min',30],['Desayuno en la cama',50],['Cita sorpresa',100]];
+
+let db = null, user = null, mcp = null, desktop = null, me = null, session = null;
+const S = { players:{}, events:[], prizes:[], prefs:{}, names:{}, amount:5, unread:0, newIds:new Set(), canWrite:true, ready:false, playersReady:false, sessH:null };
+let evInit = false, audio = null, armed = {};
+const G = { step:'pick', pet:null, fails:0, until:0 };
+
+/* ---------- contraseñas ---------- */
+const enc = new TextEncoder();
+const hex = b => [...new Uint8Array(b.buffer || b)].map(x => x.toString(16).padStart(2,'0')).join('');
+async function hashPw(pw, saltHex, iter){
+  const salt = Uint8Array.from(String(saltHex).match(/../g).map(x => parseInt(x,16)));
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return hex(new Uint8Array(await crypto.subtle.deriveBits({ name:'PBKDF2', salt, iterations:iter, hash:'SHA-256' }, key, 256)));
+}
+async function newHash(pw){
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16))), iter = 150000;
+  return { salt, iter, hash: await hashPw(pw, salt, iter) };
+}
+async function checkPw(p, pw){
+  const pl = S.players[p]; if (!pl?.hash || !pl.salt) return null;
+  const h = await hashPw(pw, pl.salt, Number(pl.iter) || 150000);
+  return h === pl.hash ? h : null;
+}
+
+/* ---------- dibujo de mascotas ---------- */
+function eyes(t, lx, rx, y, ink){
+  const tear = `<path d="M${lx-2} ${y+8} q-4 7 0 10 q4 -3 0 -10z" fill="#7cc6ff"/>`;
+  if (t === 0) return [lx,rx].map((x,i)=>`<circle cx="${x}" cy="${y+2}" r="3.5" fill="${ink}"/><path d="M${x-8} ${y-8+(i?6:0)} L${x+8} ${y-8+(i?0:6)}" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`).join('') + tear;
+  if (t === 1) return [lx,rx].map(x=>`<circle cx="${x}" cy="${y}" r="5" fill="${ink}"/><path d="M${x-8} ${y-3} h16" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`).join('');
+  if (t === 2) return [lx,rx].map(x=>`<circle cx="${x}" cy="${y}" r="7" fill="${ink}"/><circle cx="${x+2.5}" cy="${y-2.5}" r="2.4" fill="#fff"/>`).join('');
+  if (t === 3) return [lx,rx].map(x=>`<path d="M${x-8} ${y+3} q8 -11 16 0" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`).join('');
+  return [lx,rx].map(x=>`<path d="M${x} ${y+8} l-8 -8 a4.6 4.6 0 0 1 8 -5 a4.6 4.6 0 0 1 8 5z" fill="#ff3d7f"/>`).join('');
+}
+function mouth(t, cx, y, ink, cat){
+  if (t === 0) return `<path d="M${cx-10} ${y+6} Q${cx} ${y-4} ${cx+10} ${y+6}" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+  if (t === 1) return cat ? `<path d="M${cx-9} ${y} h18" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` : `<path d="M${cx-9} ${y+2} h18" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+  if (t === 2) return cat ? `<path d="M${cx-11} ${y} q5.5 7 11 0 q5.5 7 11 0" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` : `<path d="M${cx-10} ${y} Q${cx} ${y+10} ${cx+10} ${y}" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+  const w = t === 4 ? 14 : 11;
+  return `<path d="M${cx-w} ${y-1} Q${cx} ${y+(t===4?22:17)} ${cx+w} ${y-1}Z" fill="${ink}"/><ellipse cx="${cx}" cy="${y+(t===4?12:9)}" rx="${w*.55}" ry="5" fill="#ff7a9a"/>`;
+}
+function extras(t, top){
+  if (t === 0) return `<g><path d="M62 ${top} a14 14 0 0 1 22 -12 a18 18 0 0 1 32 2 a13 13 0 0 1 20 12 z" fill="#c9ced8" stroke="#9aa1ae" stroke-width="2"/>${[72,90,108,124].map((x,i)=>`<path class="drop" style="animation-delay:${i*.25}s" d="M${x} ${top+6} l-3 8" stroke="#7cc6ff" stroke-width="3" stroke-linecap="round"/>`).join('')}</g>`;
+  if (t === 3) return [[34,60,0],[166,52,.8],[156,118,1.5]].map(([x,y,d])=>`<path class="float" style="animation-delay:${d}s" d="M${x} ${y+8} l-8 -8 a4.6 4.6 0 0 1 8 -5 a4.6 4.6 0 0 1 8 5z" fill="#ff5c8a"/>`).join('');
+  if (t === 4) return `<path d="M76 ${top+22} l4 -22 l12 12 l8 -18 l8 18 l12 -12 l4 22z" fill="#ffcc2e" stroke="#e09a00" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="${top+8}" r="3.5" fill="#ff3d7f"/>` +
+    [[30,50],[172,70],[40,130],[168,140]].map(([x,y],i)=>`<path class="float" style="animation-delay:${i*.5}s" d="M${x} ${y-9} l2.5 6.5 l6.5 2.5 l-6.5 2.5 l-2.5 6.5 l-2.5 -6.5 l-6.5 -2.5 l6.5 -2.5z" fill="#fff6a8"/>`).join('');
+  return '';
+}
+function dogSVG(t){
+  const fur = ['#b9a48d','#d7b088','#e3a865','#eea24f','#f39a3a'][t], ear = '#8a5a35', lite = '#fbecd9', ink = '#2b1d12';
+  const earA = [22, 8, -4, -18, -32][t];
+  const tail = t <= 1 ? `M140 158 q20 8 26 24` : `M140 150 q30 -8 28 -40`;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${PET.puppy.tiers[t]}">
+  <ellipse cx="100" cy="190" rx="62" ry="7" fill="#0000001f"/>
+  <g class="tail" style="transform-origin:140px 152px;--wag:${['0s','0s','.5s','.32s','.18s'][t]}"><path d="${tail}" fill="none" stroke="${fur}" stroke-width="13" stroke-linecap="round"/></g>
+  <g class="bob" style="--bob:${['0s','0s','1.4s','.8s','.45s'][t]}">
+  <ellipse cx="100" cy="152" rx="50" ry="36" fill="${fur}"/><ellipse cx="100" cy="162" rx="28" ry="20" fill="${lite}"/>
+  <ellipse cx="78" cy="184" rx="14" ry="8" fill="${lite}"/><ellipse cx="122" cy="184" rx="14" ry="8" fill="${lite}"/>
+  ${t===2?`<path d="M70 126 h60 l-30 26z" fill="#e5484d"/><circle cx="100" cy="128" r="4" fill="#fff"/>`:''}
+  <g transform="rotate(${earA} 64 62)"><ellipse cx="56" cy="88" rx="15" ry="30" fill="${ear}"/></g>
+  <g transform="rotate(${-earA} 136 62)"><ellipse cx="144" cy="88" rx="15" ry="30" fill="${ear}"/></g>
+  <circle cx="100" cy="94" r="46" fill="${fur}"/>
+  <ellipse cx="100" cy="114" rx="26" ry="18" fill="${lite}"/>
+  ${t>=2?`<circle cx="68" cy="108" r="7" fill="#ff8fa3" opacity=".55"/><circle cx="132" cy="108" r="7" fill="#ff8fa3" opacity=".55"/>`:''}
+  ${eyes(t,82,118,86,ink)}
+  <ellipse cx="100" cy="103" rx="8" ry="6" fill="${ink}"/>
+  ${mouth(t,100,114,ink,false)}
+  ${extras(t, t===4?30:30)}
+  </g></svg>`;
+}
+function catSVG(t){
+  const fur = ['#9aa0ad','#b7b3c4','#c9b3e0','#d6a8ec','#e79be8'][t], dark = '#5d5673', lite = '#f5f0fb', ink = '#231d33';
+  const earA = [-32,-12,0,0,4][t];
+  const tail = t <= 1 ? `M142 166 C165 176 176 184 188 180` : `M142 160 C178 150 176 98 158 82`;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${PET.kitty.tiers[t]}">
+  <ellipse cx="100" cy="190" rx="58" ry="7" fill="#0000001f"/>
+  <g class="tail" style="transform-origin:142px 162px;--wag:${['0s','0s','1.2s','.8s','.5s'][t]}"><path d="${tail}" fill="none" stroke="${fur}" stroke-width="11" stroke-linecap="round"/></g>
+  <g class="bob" style="--bob:${['0s','0s','1.6s','.9s','.5s'][t]}">
+  <ellipse cx="100" cy="154" rx="46" ry="34" fill="${fur}"/><ellipse cx="100" cy="163" rx="25" ry="19" fill="${lite}"/>
+  <ellipse cx="80" cy="184" rx="12" ry="7" fill="${lite}"/><ellipse cx="120" cy="184" rx="12" ry="7" fill="${lite}"/>
+  ${t===2?`<path d="M66 128 q34 14 68 0" fill="none" stroke="#3a7bd5" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="138" r="6" fill="#ffcc2e"/>`:''}
+  <g transform="rotate(${earA} 76 62)"><path d="M56 74 L64 28 L92 56Z" fill="${fur}"/><path d="M63 64 L67 40 L82 56Z" fill="#ff9fb6"/></g>
+  <g transform="rotate(${-earA} 124 62)"><path d="M144 74 L136 28 L108 56Z" fill="${fur}"/><path d="M137 64 L133 40 L118 56Z" fill="#ff9fb6"/></g>
+  <ellipse cx="100" cy="98" rx="48" ry="42" fill="${fur}"/>
+  <path d="M92 60 v10 M100 58 v12 M108 60 v10" stroke="${dark}" stroke-width="3.5" stroke-linecap="round"/>
+  ${t>=2?`<circle cx="70" cy="110" r="7" fill="#ff8fa3" opacity=".55"/><circle cx="130" cy="110" r="7" fill="#ff8fa3" opacity=".55"/>`:''}
+  ${eyes(t,80,120,92,ink)}
+  <path d="M95 104 h10 l-5 6z" fill="#ff7a9a"/>
+  ${mouth(t,100,113,ink,true)}
+  <path d="M70 108 L42 102 M70 114 L42 116 M130 108 L158 102 M130 114 L158 116" stroke="${ink}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+  ${extras(t, 32)}
+  </g></svg>`;
+}
+
+/* ---------- cálculo ---------- */
+function balances(){
+  const b = { puppy:0, kitty:0 };
+  for (const e of S.events){
+    const n = Number(e.amount) || 0;
+    if (!(e.target in b) || e.type === 'reset') continue;
+    b[e.target] += e.type === 'add' ? n : -n;
+  }
+  return b;
+}
+const nickOf = p => S.players[p]?.nick || PET[p]?.label || 'Alguien';
+const petName = p => S.players[p]?.nick ? `${S.players[p].nick} (${PET[p].label.toLowerCase()})` : `el ${PET[p].label.toLowerCase()}`;
+const actorPet = e => e.byPet || (e.by && (S.players.puppy?.uid === e.by ? 'puppy' : S.players.kitty?.uid === e.by ? 'kitty' : null));
+function describe(e, third){
+  const ap = actorPet(e), self = !third && ap && ap === session;
+  const who = ap ? nickOf(ap) : 'Alguien';
+  const n = Number(e.amount) || 0, u = PET[e.target]?.short || 'puntos';
+  if (e.type === 'add') return self ? `Le diste +${n} ${u} a ${petName(e.target)}` : `${who} le dio +${n} ${u} a ${petName(e.target)}`;
+  if (e.type === 'remove') return self ? `Le quitaste ${n} ${u} a ${petName(e.target)}` : `${who} le quitó ${n} ${u} a ${petName(e.target)}`;
+  if (e.type === 'reset') return `Se reinició la contraseña de ${petName(e.target)} (lo autorizó ${who})`;
+  return self ? `Canjeaste «${e.prize||'un premio'}» por ${n} puntos` : `${who} canjeó «${e.prize||'un premio'}» por ${n} puntos`;
+}
+const rtf = new Intl.RelativeTimeFormat('es', { numeric:'auto' });
+function ago(t){
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return 'ahora';
+  if (s < 3600) return rtf.format(-Math.round(s/60), 'minute');
+  if (s < 86400) return rtf.format(-Math.round(s/3600), 'hour');
+  return rtf.format(-Math.round(s/86400), 'day');
+}
+
+/* ---------- entrada con contraseña ---------- */
+function petBtn(p){
+  const pl = S.players[p], has = !!pl?.hash;
+  return `<button type="button" class="gpet" data-gpick="${p}"><span class="gfig">${p==='puppy'?dogSVG(2):catSVG(2)}</span>
+    <b>${has ? esc(pl.nick || PET[p].label) : PET[p].label}</b><small>${has ? `${PET[p].label} · entrar con contraseña` : 'Nuevo: crea tu contraseña'}</small></button>`;
+}
+const remember = () => `<label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="gRem" checked style="width:22px;min-height:22px"> Recordarme en este dispositivo</label>`;
+function renderGate(){
+  const g = $('#gate'), p = G.pet;
+  document.body.dataset.who = session || (G.step !== 'pick' ? p : '') || '';
+  if (session){ g.innerHTML = ''; return; }
+  if (!S.playersReady){ g.innerHTML = `<div class="gatecard"><h2>Cargando…</h2><p class="note" id="gNote"></p></div>`; return; }
+  if (G.step === 'pick'){
+    g.innerHTML = `<div class="gatecard"><h2>¿Quién eres?</h2><p class="note" style="font-size:15px">Cada quien entra con su propia contraseña, así nadie se da puntos a sí mismo.</p><div class="gpets">${petBtn('puppy')}${petBtn('kitty')}</div></div>`;
+    return;
+  }
+  const back = `<button class="btn ghost" type="button" data-gback>Atrás</button>`;
+  if (G.step === 'create') g.innerHTML = `<form class="gatecard" id="gForm" data-mode="create" autocomplete="off">
+      <div class="ghead"><span class="gmini">${p==='puppy'?dogSVG(2):catSVG(2)}</span><h2>Crea tu contraseña de ${PET[p].label.toLowerCase()}</h2></div>
+      <p class="note" style="font-size:15px">Solo tú debes saberla. Con ella entras como ${PET[p].label.toLowerCase()}.</p>
+      <label for="gNick">Cómo te llamamos</label><input id="gNick" maxlength="30" value="${esc(S.players[p]?.nick || (S.players[other(p)]?.uid === me ? '' : (S.names[me]||'').split(' ')[0]) || '')}">
+      <label for="gPw">Contraseña (mínimo 4 caracteres)</label><input id="gPw" type="password" autocomplete="new-password" required>
+      <label for="gPw2">Repítela</label><input id="gPw2" type="password" autocomplete="new-password" required>
+      ${remember()}<p class="gerr" id="gErr" role="alert"></p>
+      <div class="row"><button class="btn" type="submit">Guardar y entrar</button>${back}</div></form>`;
+  else if (G.step === 'login') g.innerHTML = `<form class="gatecard" id="gForm" data-mode="login" autocomplete="off">
+      <div class="ghead"><span class="gmini">${p==='puppy'?dogSVG(2):catSVG(2)}</span><h2>Hola, ${esc(nickOf(p))}</h2></div>
+      <label for="gPw">Tu contraseña de ${PET[p].label.toLowerCase()}</label><input id="gPw" type="password" autocomplete="current-password" required>
+      ${remember()}<p class="gerr" id="gErr" role="alert"></p>
+      <div class="row"><button class="btn" type="submit">Entrar</button>${back}<button class="mini" type="button" data-greset>Olvidé mi contraseña</button></div></form>`;
+  else if (G.step === 'reset') g.innerHTML = `<form class="gatecard" id="gForm" data-mode="reset" autocomplete="off">
+      <h2>Reiniciar la contraseña de ${esc(nickOf(p))}</h2>
+      <p class="note" style="font-size:15px">Para reiniciarla, ${esc(nickOf(other(p)))} tiene que escribir <b>su</b> contraseña aquí. El reinicio queda en el historial para que los dos lo vean.</p>
+      <label for="gPw">Contraseña de ${esc(nickOf(other(p)))} (${PET[other(p)].label.toLowerCase()})</label><input id="gPw" type="password" autocomplete="off" required>
+      <p class="gerr" id="gErr" role="alert"></p>
+      <div class="row"><button class="btn" type="submit">Autorizar reinicio</button>${back}</div></form>`;
+  setTimeout(() => g.querySelector('input:not([type=checkbox])')?.focus(), 30);
+}
+function readSaved(){ try{ return JSON.parse(sessionStorage.getItem('pkp') || localStorage.getItem('pkp') || 'null'); }catch(_){ return null; } }
+async function loadPrefs(p){
+  S.prefs = {};
+  if (!db || !me) return;
+  try{ const d = await db.doc(`data/users/${me}/prefs-${p}`).get(); if (d.exists) S.prefs = { ...d.data() }; }catch(_){}
+}
+async function unlock(p, h, rem){
+  const v = JSON.stringify({ p, h });
+  try{ sessionStorage.setItem('pkp', v); if (rem) localStorage.setItem('pkp', v); else if (rem === false) localStorage.removeItem('pkp'); }catch(_){}
+  await loadPrefs(p);
+  session = p; S.sessH = h; G.step = 'pick'; G.pet = null;
+  S.unread = 0; S.newIds.clear(); $('#banner').innerHTML = '';
+  if (evInit){ computeMissed(); if (!S.unread) savePrefs({ lastSeen:Date.now() }); }
+  renderGate(); render(); window.scrollTo(0,0);
+}
+function logout(msg){
+  session = null; S.sessH = null; S.unread = 0; S.newIds.clear();
+  try{ sessionStorage.removeItem('pkp'); localStorage.removeItem('pkp'); }catch(_){}
+  G.step = 'pick'; G.pet = null; $('#banner').innerHTML = '';
+  render(); renderGate(); updateBadge(); window.scrollTo(0,0);
+  if (msg) toast(msg);
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'gForm') return;
+  e.preventDefault();
+  const mode = e.target.dataset.mode, p = G.pet, err = m => { const el = $('#gErr'); if (el) el.textContent = m; };
+  if (!db) return err('No hay conexión con la base de datos.');
+  if (Date.now() < G.until) return err(`Demasiados intentos. Espera ${Math.ceil((G.until - Date.now())/1000)} segundos.`);
+  const fail = m => { G.fails++; if (G.fails >= 5){ G.until = Date.now() + 30000; G.fails = 0; } err(m); };
+  const pw = $('#gPw').value, rem = $('#gRem')?.checked;
+  const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+  try{
+    if (mode === 'create'){
+      if (pw.length < 4) return err('Usa al menos 4 caracteres.');
+      if (pw !== $('#gPw2').value) return err('Las contraseñas no coinciden.');
+      const ref = db.doc('players/' + p);
+      const lease = await ref.acquire({ holder: me || 'anon', ttlMs:5000 });
+      if (!lease.acquired) return err('Alguien está registrando esta mascota justo ahora.');
+      const snap = await ref.get(), cur = snap.exists ? snap.data() : {};
+      if (cur.hash){ G.step = 'login'; renderGate(); return; }
+      const nh = await newHash(pw);
+      await ref.set({ nick: $('#gNick').value.trim().slice(0,30), email: cur.email || '', uid: me, ...nh });
+      S.players[p] = { ...cur, nick: $('#gNick').value.trim().slice(0,30), uid: me, ...nh };
+      await unlock(p, nh.hash, rem);
+    } else if (mode === 'login'){
+      if (!S.players[p]?.hash){ G.step = 'create'; return renderGate(); }
+      const h = await checkPw(p, pw);
+      if (!h) return fail('Contraseña incorrecta.');
+      G.fails = 0; await unlock(p, h, rem);
+    } else if (mode === 'reset'){
+      const o = other(p);
+      if (!S.players[o]?.hash) return err(`${nickOf(o)} necesita crear su contraseña primero para poder autorizar.`);
+      const h = await checkPw(o, pw);
+      if (!h) return fail(`Esa no es la contraseña de ${nickOf(o)}.`);
+      await db.doc('players/' + p).update({ hash:null, salt:null });
+      await db.collection('events').add({ type:'reset', target:p, amount:0, byPet:o, by:me, at:Date.now() });
+      G.step = 'create'; renderGate();
+    }
+  }catch(x){
+    err(x?.code === 'invalid_argument' ? 'No se pudo guardar: revisa las reglas de Firestore.' : x?.name === 'TypeError' ? 'Este navegador no puede comprobar contraseñas.' : 'Algo falló. Intenta otra vez.');
+  }finally{ if (btn.isConnected) btn.disabled = false; }
+});
+
+/* ---------- render ---------- */
+function render(){
+  const locked = !session;
+  document.body.classList.toggle('locked', locked);
+  document.body.dataset.who = session || (G.step !== 'pick' ? G.pet : '') || '';
+  if (locked){
+    document.body.dataset.mood = 1;
+    $('#moodLine').textContent = 'Entra con tu contraseña';
+    if (G.step === 'pick') renderGate();
+    return;
+  }
+  const b = balances(), mine = session, tgt = other(mine);
+  const mt = tierOf(b[mine]);
+  document.body.dataset.mood = mt;
+  $('#moodLine').textContent = `${nickOf(mine)} · tu ánimo hoy: ${PET[mine].tiers[mt]}`;
+  const view = p => {
+    const pts = b[p], t = tierOf(pts), nx = TMIN[t+1];
+    const lo = t === 0 ? Math.min(pts, -20) : TMIN[t];
+    const pct = nx === undefined ? 100 : Math.max(4, Math.min(100, (pts - lo) / (nx - lo) * 100));
+    const who = S.players[p]?.hash ? esc(nickOf(p)) : `Nadie es el ${PET[p].label.toLowerCase()} aún`;
+    return `<div class="fig">${p==='puppy'?dogSVG(t):catSVG(t)}</div>
+      <div class="who">${who}</div>
+      <div class="pts">${pts}</div><div class="unit">${PET[p].unit}</div>
+      <div class="tier">${PET[p].tiers[t]}</div>
+      <div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <div class="next">${nx===undefined ? 'Nivel máximo' : `${nx - pts} para «${PET[p].tiers[t+1]}»`}</div>`;
+  };
+  $('#myView').innerHTML = view(mine);
+  $('#partnerView').innerHTML = view(tgt);
+  for (const q of document.querySelectorAll('.q')) q.disabled = !S.ready || !S.canWrite;
+
+  // tiendita
+  $('#shop').innerHTML = S.prizes.length ? S.prizes.map(z => {
+    const cost = Number(z.cost)||0, can = z.for === 'both' || z.for === mine;
+    const short = cost - b[mine];
+    return `<div class="prize">
+      <button class="x" type="button" data-del="${esc(z.id)}" aria-label="Quitar premio">${armed['del'+z.id]?'¿Seguro?':'×'}</button>
+      <span class="price">${cost} pts</span>
+      <h3>${esc(z.name)}</h3>
+      ${z.desc?`<p>${esc(z.desc)}</p>`:''}
+      ${z.for==='both'?'':`<span class="for">Solo ${PET[z.for]?.label.toLowerCase()||''}</span>`}
+      ${can ? (short>0 ? `<span class="short">Te faltan ${short}</span>` : `<button class="btn" type="button" data-buy="${esc(z.id)}" ${S.canWrite?'':'disabled'}>Canjear</button>`) : ''}
+    </div>`;
+  }).join('') : `<p class="empty">La tiendita está vacía. Agrega el primer premio abajo.</p>`;
+  $('#ideas').innerHTML = S.prizes.length ? '' : 'Ideas: ' + IDEAS.map(([n,c],i)=>`<button type="button" class="mini" data-idea="${i}">${esc(n)} · ${c}</button>`).join(' ');
+
+  // canjes pendientes
+  const pend = S.events.filter(e => e.type === 'redeem' && e.status !== 'cumplido');
+  $('#pending').innerHTML = pend.length ? pend.map(e => `<li><span class="ic redeem">${e.target==='puppy'?'P':'G'}</span><div>${esc(describe(e))}<br><small>${ago(e.at)}</small></div>
+    ${actorPet(e)!==mine && S.canWrite ? `<button class="btn" type="button" data-done="${esc(e.id)}">Ya lo cumplí</button>` : `<small>Por cumplir</small>`}</li>`).join('')
+    : '';
+
+  // historial
+  const now = Date.now();
+  $('#feed').innerHTML = S.events.length ? S.events.slice(0,60).map(e => {
+    const sym = e.type==='add'?'+':e.type==='remove'?'−':e.type==='reset'?'!':'★';
+    const undo = actorPet(e)===mine && e.type !== 'reset' && now - e.at < 600000 && S.canWrite;
+    return `<li class="${S.newIds.has(e.id)?'new':''}"><span class="ic ${esc(e.type)}">${sym}</span>
+      <div>${esc(describe(e))}${e.reason?`<br><i>«${esc(e.reason)}»</i>`:''}${e.type==='redeem'&&e.status==='cumplido'?`<br><small>Cumplido ${ago(e.doneAt||e.at)}</small>`:''}</div>
+      <div style="text-align:right"><small>${ago(e.at)}</small>${undo?`<br><button class="mini" type="button" data-undo="${esc(e.id)}">Deshacer</button>`:''}</div></li>`;
+  }).join('') : `<li class="empty" style="background:none;display:block;padding:0">Aún no hay movimientos.</li>`;
+
+  // ajustes
+  const mp = S.players[mine];
+  if (mp && !['nick','email'].includes(document.activeElement?.id)){ $('#nick').value = mp.nick || ''; $('#email').value = mp.email || ''; }
+  $('#mailToggle').checked = !!S.prefs.mail;
+  $('#soundToggle').checked = S.prefs.sound !== false;
+  const partner = S.players[tgt];
+  $('#mailNote').textContent = !mcp ? 'El correo necesita que tengas Gmail conectado en Claude.' :
+    !partner?.hash ? 'Tu pareja aún no entra por primera vez.' :
+    !partner.email ? 'Tu pareja aún no guarda su correo en Ajustes.' : `Los avisos llegarán a ${partner.email}.`;
+  updateBadge();
+}
+
+function updateBadge(){
+  $('#bellCount').textContent = S.unread ? S.unread : '';
+  document.title = (S.unread ? `(${S.unread}) ` : '') + 'Puppy & Kitty Points';
+  desktop?.app?.dock?.setBadge?.(S.unread ? String(S.unread) : '').catch(()=>{});
+}
+
+/* ---------- avisos ---------- */
+function toast(msg, action){
+  const el = document.createElement('div'); el.className = 'toast';
+  const sp = document.createElement('span'); sp.textContent = msg; el.append(sp);
+  if (action){ const b = document.createElement('button'); b.type='button'; b.textContent = action.label; b.onclick = () => { action.fn(); el.remove(); }; el.append(b); }
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), action ? 8000 : 5000);
+}
+function chime(good){
+  if (S.prefs.sound === false) return;
+  try{
+    audio = audio || new AudioContext();
+    const notes = good ? [660, 880, 1320] : [520, 390];
+    notes.forEach((f,i) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'triangle'; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+      const t0 = audio.currentTime + i*0.11;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0+0.25);
+      o.start(t0); o.stop(t0+0.3);
+    });
+  }catch(_){}
+}
+async function sysNotify(text){
+  if (!desktop?.notification){
+    try{ if ('Notification' in window && Notification.permission === 'granted' && (document.hidden || !document.hasFocus())) new Notification('Puppy & Kitty Points', { body:text.slice(0,300), icon:'icon-192.png', tag:'pkp' }); }catch(_){}
+    return;
+  }
+  try{ if ((await desktop.permissions.state('notifications')) === 'granted') await desktop.notification.show({ body: text.slice(0,300) }); }catch(_){}
+}
+function notify(e, text){
+  S.unread++; S.newIds.add(e.id);
+  toast(text); chime(e.type !== 'remove' && e.type !== 'reset'); sysNotify(text);
+}
+function computeMissed(){
+  if (!session) return;
+  const since = Number(S.prefs.lastSeen) || 0;
+  if (!since) return;
+  const missed = S.events.filter(e => actorPet(e) !== session && e.at > since);
+  const done = S.events.filter(e => e.type==='redeem' && actorPet(e)===session && e.donePet && e.donePet!==session && (e.doneAt||0) > since);
+  if (!missed.length && !done.length) return;
+  missed.forEach(e => S.newIds.add(e.id));
+  S.unread = missed.length + done.length;
+  let net = 0;
+  for (const e of missed) if (e.target === session && e.type !== 'reset') net += e.type === 'add' ? Number(e.amount) : -Number(e.amount);
+  const parts = [`${missed.length} movimiento${missed.length===1?'':'s'} nuevo${missed.length===1?'':'s'}`];
+  if (net) parts.push(`${net>0?'+':''}${net} para ti`);
+  if (done.length) parts.push(`${done.length} premio${done.length===1?'':'s'} cumplido${done.length===1?'':'s'}`);
+  if (missed.some(e => e.type === 'reset')) parts.push('hubo un reinicio de contraseña');
+  const box = $('#banner'); box.innerHTML = '';
+  const d = document.createElement('div'); d.className = 'banner';
+  const sp = document.createElement('span'); sp.textContent = 'Mientras no estabas: ' + parts.join(' · ');
+  const bt = document.createElement('button'); bt.type='button'; bt.textContent = 'Ver historial';
+  bt.onclick = () => { $('#historial').open = true; $('#historial').scrollIntoView({behavior:'smooth'}); box.innerHTML=''; };
+  d.append(sp, bt); box.append(d);
+  sysNotify('Mientras no estabas: ' + parts.join(' · '));
+}
+async function savePrefs(patch){
+  Object.assign(S.prefs, patch);
+  if (!db || !me || !session) return;
+  try{ await db.doc(`data/users/${me}/prefs-${session}`).set({ ...S.prefs }); }catch(_){}
+}
+async function mailPartner(text){
+  const partner = session && S.players[other(session)];
+  if (!S.prefs.mail || !mcp || !partner?.email) return;
+  try{
+    await mcp.callTool('Gmail', 'send_message', { to:[partner.email], subject:`Puppy & Kitty Points: ${text.slice(0,80)}`, body:`${text}\n\nAbre la tiendita para ver tus puntos.` });
+  }catch(err){ toast('No se pudo mandar el correo de aviso.'); }
+}
+
+/* ---------- acciones ---------- */
+function writeFail(err){
+  if (err?.code === 'invalid_argument'){ S.canWrite = false; $('#status').textContent = 'No se pudo guardar: revisa las reglas de Firestore.'; }
+  else if (err?.code === 'quota_exceeded') toast('La base de datos está llena. Borra premios viejos.');
+  else toast('No se pudo guardar. Intenta otra vez.');
+  render();
+}
+async function addEvent(data){
+  if (!session) return;
+  if ((data.type === 'add' || data.type === 'remove') && data.target === session) return toast('No puedes moverte puntos a ti mismo.');
+  if (data.type === 'redeem' && data.target !== session) return;
+  try{
+    const ev = { ...data, byPet:session, by:me, at:Date.now() };
+    const ref = await db.collection('events').add(ev);
+    toast(describe(ev), { label:'Deshacer', fn:() => ref.delete().catch(writeFail) });
+    chime(data.type !== 'remove');
+    mailPartner(describe(ev, true));
+  }catch(err){ writeFail(err); }
+}
+function give(kind, n){
+  if (!session) return;
+  addEvent({ type:kind, target:other(session), amount:n, reason:$('#reason').value.trim().slice(0,120) });
+  $('#reason').value = '';
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (!audio && S.prefs.sound !== false){ try{ audio = new AudioContext(); }catch(_){} }
+  if (t.dataset.gpick){ G.pet = t.dataset.gpick; G.step = S.players[G.pet]?.hash ? 'login' : 'create'; return renderGate(); }
+  if (t.hasAttribute('data-gback')){ G.step = 'pick'; return renderGate(); }
+  if (t.hasAttribute('data-greset')){ G.step = 'reset'; return renderGate(); }
+  if (!session) return;
+  if (t.dataset.q){ const n = Number(t.dataset.q); give(n > 0 ? 'add' : 'remove', Math.abs(n)); }
+  else if (t.dataset.idea){ const [n,c] = IDEAS[t.dataset.idea]; $('#pName').value = n; $('#pCost').value = c; $('#pName').focus(); }
+  else if (t.dataset.del){
+    const k = 'del' + t.dataset.del;
+    if (!armed[k]){ armed[k] = 1; setTimeout(()=>{ delete armed[k]; render(); }, 3000); return render(); }
+    delete armed[k]; db.doc('prizes/' + t.dataset.del).delete().catch(writeFail);
+  }
+  else if (t.dataset.buy){
+    const z = S.prizes.find(x => x.id === t.dataset.buy); if (!z) return;
+    if (balances()[session] < z.cost) return toast('No te alcanzan los puntos.');
+    addEvent({ type:'redeem', target:session, amount:Number(z.cost), prize:z.name, prizeId:z.id, status:'pendiente' });
+  }
+  else if (t.dataset.done){
+    const ev = S.events.find(x => x.id === t.dataset.done);
+    if (!ev || actorPet(ev) === session) return;
+    db.doc('events/' + t.dataset.done).update({ status:'cumplido', donePet:session, doneBy:me, doneAt:Date.now() })
+      .then(() => { toast('Marcado como cumplido'); mailPartner(`${nickOf(session)} cumplió tu premio «${ev.prize}»`); })
+      .catch(writeFail);
+  }
+  else if (t.dataset.undo){
+    const ev = S.events.find(x => x.id === t.dataset.undo);
+    if (ev && actorPet(ev) === session) db.doc('events/' + t.dataset.undo).delete().catch(writeFail);
+  }
+  else if (t.id === 'bell'){ S.unread = 0; updateBadge(); savePrefs({ lastSeen:Date.now() }); $('#historial').open = true; $('#historial').scrollIntoView({behavior:'smooth'}); }
+  else if (t.id === 'logout' || t.id === 'logoutB') logout('Sesión cerrada');
+  else if (t.id === 'deskBtn'){
+    if (desktop?.notification) desktop.permissions.request(['notifications']).then(renderDesk).catch(renderDesk);
+    else if ('Notification' in window) Notification.requestPermission().then(renderDesk).catch(renderDesk);
+    else desktop?.install?.request().then(renderDesk).catch(()=>{});
+  }
+});
+$('#reason').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); give('add', 1); } });
+$('#prizeForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!session || !db || !S.canWrite) return toast('No puedes guardar premios con esta cuenta.');
+  const name = $('#pName').value.trim().slice(0,60), cost = Math.round(Number($('#pCost').value));
+  if (!name) return; if (!(cost >= 1 && cost <= 10000)) return toast('El costo va de 1 a 10,000.');
+  try{
+    await db.collection('prizes').add({ name, cost, desc:'', for:'both', byPet:session, by:me, at:Date.now() });
+    $('#pName').value = ''; $('#pCost').value = ''; toast('Premio agregado a la tiendita');
+  }catch(err){ writeFail(err); }
+});
+$('#meForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!session) return;
+  const email = $('#email').value.trim().slice(0,120);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Ese correo no se ve bien.');
+  try{ await db.doc('players/' + session).update({ nick:$('#nick').value.trim().slice(0,30), email }); toast('Guardado'); }catch(err){ writeFail(err); }
+});
+$('#pwForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!session) return;
+  const cur = $('#pwCur').value, nw = $('#pwNew').value;
+  if (nw.length < 4) return toast('La nueva contraseña necesita al menos 4 caracteres.');
+  try{
+    if (!(await checkPw(session, cur))) return toast('La contraseña actual no es correcta.');
+    const nh = await newHash(nw);
+    S.sessH = nh.hash;
+    await db.doc('players/' + session).update(nh);
+    const v = JSON.stringify({ p:session, h:nh.hash });
+    try{ sessionStorage.setItem('pkp', v); if (localStorage.getItem('pkp')) localStorage.setItem('pkp', v); }catch(_){}
+    $('#pwCur').value = ''; $('#pwNew').value = ''; toast('Contraseña cambiada');
+  }catch(err){ writeFail(err); }
+});
+$('#mailToggle').addEventListener('change', e => savePrefs({ mail:e.target.checked }));
+$('#soundToggle').addEventListener('change', e => savePrefs({ sound:e.target.checked }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.unread && evInit && session) setTimeout(() => { S.unread = 0; updateBadge(); savePrefs({ lastSeen:Date.now() }); }, 4000); });
+
+async function renderDesk(){
+  const box = $('#deskBox'); box.innerHTML = '';
+  const p = document.createElement('p'); p.className = 'note'; p.style.fontSize = '15px';
+  const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.id = 'deskBtn';
+  if (desktop?.notification){
+    let st = 'unavailable'; try{ st = await desktop.permissions.state('notifications'); }catch(_){}
+    if (st === 'granted'){ p.textContent = 'Notificaciones del sistema activadas en esta app.'; box.append(p); return; }
+    if (st === 'denied'){ p.textContent = 'Las notificaciones del sistema están bloqueadas para esta app.'; box.append(p); return; }
+    b.textContent = 'Activar notificaciones del sistema'; box.append(b); return;
+  }
+  if ('Notification' in window){
+    if (Notification.permission === 'granted'){ p.textContent = 'Notificaciones activadas en este dispositivo.'; box.append(p); return; }
+    if (Notification.permission === 'denied'){ p.textContent = 'Las notificaciones están bloqueadas en este navegador. Actívalas desde los ajustes del sitio.'; box.append(p); return; }
+    b.textContent = 'Activar notificaciones'; box.append(b); return;
+  }
+  let inst = 'unavailable'; try{ inst = await desktop?.install?.state(); }catch(_){}
+  if (inst === 'available'){ p.textContent = 'Instálala como app de escritorio para recibir notificaciones del sistema aunque la ventana esté en segundo plano.'; b.textContent = 'Instalar como app'; box.append(p, b); }
+  else if (inst === 'installed'){ p.textContent = 'Ábrela desde su app de escritorio para recibir notificaciones del sistema.'; box.append(p); }
+}
+function drawIcon(){
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#ffd257'; g.beginPath(); g.roundRect(0,0,256,256,56); g.fill();
+  g.fillStyle = '#e3a865'; g.beginPath(); g.arc(92,140,62,0,7); g.fill();
+  g.fillStyle = '#c9b3e0'; g.beginPath(); g.arc(168,128,56,0,7); g.fill();
+  g.beginPath(); g.moveTo(124,96); g.lineTo(132,50); g.lineTo(158,80); g.fill(); g.beginPath(); g.moveTo(212,96); g.lineTo(204,50); g.lineTo(180,80); g.fill();
+  g.fillStyle = '#2b1d12'; [[72,132],[110,132],[150,122],[186,122]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,7,0,7);g.fill();});
+  return c.toDataURL('image/png');
+}
+
+/* ---------- arranque ---------- */
+async function init(){
+  render(); renderGate();
+  if (!window.claude){ $('#gate').innerHTML = `<div class="gatecard"><h2>Sin conexión</h2><p class="note" style="font-size:15px">No se pudo cargar Firebase. Revisa tu internet y recarga.</p></div>`; return; }
+  const timer = setTimeout(() => { if (!S.playersReady){ const n = $('#gNote'); if (n) n.textContent = 'No se pudo conectar todavía con los datos compartidos…'; } }, 10000);
+  [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+  renderDesk();
+  claude.use('mcp').then(m => { mcp = m; render(); });
+  if (!db){ clearTimeout(timer); $('#gate').innerHTML = claude.configured ? `<div class="gatecard"><h2>Sin conexión</h2><p class="note" style="font-size:15px">No se pudo conectar con Firebase. Revisa tu internet y que la autenticación anónima esté activada.</p></div>` : `<div class="gatecard"><h2>Falta configurar Firebase</h2><p class="note" style="font-size:15px">Pega la configuración de tu proyecto en firebase-config.js.</p></div>`; return; }
+  me = user ? await user.id() : null;
+  try{ const c = await user?.can?.('data.write'); if (c === false){ S.canWrite = false; $('#status').textContent = ''; } }catch(_){}
+  try{ const ps = me && await user?.profiles?.([me]); if (ps?.[me]?.name) S.names[me] = ps[me].name; }catch(_){}
+  db.collection('players').onSnapshot(snap => {
+    S.players = {}; for (const d of snap.docs) S.players[d.id] = { ...d.data() };
+    if (snap.metadata.fromCache && !S.playersReady) return;
+    const first = !S.playersReady;
+    S.playersReady = true; clearTimeout(timer);
+    if (session && S.players[session]?.hash !== S.sessH) return logout('Tu contraseña cambió. Vuelve a entrar.');
+    if (first && !session){
+      const v = readSaved();
+      if (v && S.players[v.p]?.hash && S.players[v.p].hash === v.h) return unlock(v.p, v.h);
+    }
+    if (!session && G.step === 'pick') renderGate();
+    render();
+  }, () => { const n = $('#gNote'); if (n) n.textContent = 'Se perdió la conexión con los datos. Recarga la página.'; });
+  db.collection('prizes').orderBy('cost').onSnapshot(snap => {
+    S.prizes = snap.docs.map(d => ({ id:d.id, ...d.data() })); render();
+  }, () => {});
+  db.collection('events').orderBy('at','desc').onSnapshot(snap => {
+    S.events = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    if (!snap.metadata.fromCache){
+      if (S.canWrite) $('#status').textContent = '';
+      if (!evInit){ evInit = true; S.ready = true; if (session){ computeMissed(); if (!document.hidden && !S.unread) savePrefs({ lastSeen:Date.now() }); } }
+      else if (session) for (const ch of snap.docChanges()){
+        const d = ch.doc.data(); if (!d) continue;
+        const e = { id:ch.doc.id, ...d };
+        if (ch.type === 'added' && actorPet(e) !== session && !ch.doc.metadata.hasPendingWrites) notify(e, describe(e));
+        if (ch.type === 'modified' && e.type === 'redeem' && actorPet(e) === session && e.donePet && e.donePet !== session && Date.now() - (e.doneAt||0) < 120000) notify(e, `${nickOf(e.donePet)} cumplió tu premio «${e.prize}»`);
+      }
+    }
+    render();
+  }, () => { $('#status').textContent = 'Se perdió la conexión con los datos. Recarga la página.'; });
+  setInterval(render, 60000);
+}
+init();
+}
+</script>
+</body>
+</html>

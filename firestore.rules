@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    // Perfil de cada mascota: apodo, correo y hash de la contraseña
+    match /players/{pet} {
+      allow read: if signedIn();
+      allow write: if signedIn() && pet in ['puppy', 'kitty'];
+    }
+
+    // Movimientos: nadie puede darse ni quitarse puntos a sí mismo
+    match /events/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.type in ['add', 'remove', 'redeem', 'reset']
+        && request.resource.data.target in ['puppy', 'kitty']
+        && request.resource.data.byPet in ['puppy', 'kitty']
+        && request.resource.data.amount is number
+        && request.resource.data.amount >= 0
+        && request.resource.data.amount <= 10000
+        && !(request.resource.data.type in ['add', 'remove']
+             && request.resource.data.target == request.resource.data.byPet)
+        && !(request.resource.data.type == 'redeem'
+             && request.resource.data.target != request.resource.data.byPet);
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'donePet', 'doneBy', 'doneAt']);
+      allow delete: if signedIn();
+    }
+
+    // Premios de la tiendita
+    match /prizes/{id} {
+      allow read, write: if signedIn();
+    }
+
+    // Preferencias de cada dispositivo (último visto, sonido)
+    match /data/users/{uid}/{docId} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
