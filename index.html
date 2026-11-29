@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Puntitos">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pacifico&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: juguetón, tierno, como un juego de mascotas virtual entre dos personas
    IDEA: un tamagotchi doble con su tiendita de premios; el clima de la página es tu ánimo
@@ -34,6 +34,36 @@ body[data-who="kitty"][data-mood="3"]{--bg:light-dark(#ff9fc8,#3a1229);--card:li
 body[data-who="kitty"][data-mood="4"]{--bg:light-dark(#ff6fae,#40102c);--card:light-dark(#ffe1ee,#55163c);--ink:light-dark(#3f0824,#ffe3f0);--btn:#9c0f4c;--btnInk:#fff}
 body[data-who="kitty"][data-mood="3"] .sky{background:radial-gradient(circle at 88% -6%,#ffe3f0 0 70px,#ffffff55 71px,transparent 40%)}
 body[data-who="kitty"] .gerr{color:#a3124f}
+/* modo gatito: caprichoso */
+.whim{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;display:none}
+body[data-who="kitty"] .whim{display:block}
+.whim i{position:absolute;bottom:-40px;width:var(--s);height:var(--s);opacity:.55;animation:rise var(--d) linear infinite;animation-delay:var(--l)}
+.whim i svg{width:100%;height:100%;animation:sway 3s ease-in-out infinite alternate}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg)}}
+@keyframes sway{from{transform:translateX(-12px)}to{transform:translateX(12px)}}
+body[data-who="kitty"] .sky{background-image:radial-gradient(circle,#ffffff70 1.5px,transparent 2.5px),var(--paws);background-size:34px 34px,140px 140px}
+body[data-who="kitty"]{--paws:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='%23ffffff' opacity='.28' transform='rotate(-18 40 40)'%3E%3Cellipse cx='40' cy='48' rx='11' ry='9'/%3E%3Ccircle cx='28' cy='34' r='5'/%3E%3Ccircle cx='38' cy='28' r='5'/%3E%3Ccircle cx='49' cy='30' r='5'/%3E%3Ccircle cx='56' cy='39' r='4.5'/%3E%3C/g%3E%3Cpath d='M105 112 l-9 -9 a5.5 5.5 0 0 1 9 -6 a5.5 5.5 0 0 1 9 6z' fill='%23ffffff' opacity='.3'/%3E%3C/svg%3E")}
+body[data-who="kitty"] h1{font-family:Pacifico,Fredoka,cursive;font-weight:400;letter-spacing:.5px}
+body[data-who="kitty"] .pet,body[data-who="kitty"] .card,body[data-who="kitty"] .gatecard{border-radius:34px;box-shadow:0 6px 0 #00000012,inset 0 0 0 3px #ffffff66}
+body[data-who="kitty"] .prize{border-radius:26px;border-bottom:0;box-shadow:0 5px 0 #00000014,inset 0 0 0 3px #ffffff80;transition:transform .25s}
+body[data-who="kitty"] .prize:nth-child(odd){transform:rotate(-1.6deg)}
+body[data-who="kitty"] .prize:nth-child(even){transform:rotate(1.4deg)}
+body[data-who="kitty"] .prize:hover{transform:rotate(0) scale(1.04)}
+body[data-who="kitty"] .q,body[data-who="kitty"] .btn{border-radius:999px;transition:transform .15s}
+body[data-who="kitty"] .q:hover{transform:translateY(-3px) rotate(-2deg)}
+body[data-who="kitty"] .q:active{transform:scale(.88)}
+body[data-who="kitty"] .tagme::after{content:" ♡"}
+body[data-who="kitty"] .meter{height:14px}
+body[data-who="kitty"] .meter i{background:repeating-linear-gradient(45deg,var(--btn) 0 10px,color-mix(in srgb,var(--btn) 70%,#fff) 10px 20px);animation:stripe 1.2s linear infinite;background-size:28px 28px}
+@keyframes stripe{to{background-position:28px 0}}
+body[data-who="kitty"] #myView .fig{cursor:pointer}
+.k-only{display:none}body[data-who="kitty"] .k-only{display:inline}body[data-who="kitty"] .p-only{display:none}
+.burst{position:fixed;pointer-events:none;z-index:20;width:22px;height:22px;animation:burst .9s ease-out forwards}
+.burst svg{width:100%;height:100%}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4);opacity:0}}
+.bubble{position:absolute;top:10%;right:8%;background:#fff;color:#4a0d2b;font:600 16px Fredoka;padding:6px 12px;border-radius:18px 18px 18px 4px;box-shadow:0 4px 0 #0000001a;animation:pop .3s ease-out;z-index:3}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .8s,color .8s}
@@ -150,9 +180,10 @@ body:not(.locked) #gate{display:none}
 </head>
 <body data-mood="1" class="locked">
 <div class="sky" aria-hidden="true"></div>
+<div class="whim" id="whim" aria-hidden="true"></div>
 <header class="band">
   <div>
-    <h1>Good Puppy &amp; Good Kitty Points</h1>
+    <h1><span class="p-only">Good Puppy &amp; Good Kitty Points</span><span class="k-only">Good Kitty Points</span></h1>
     <div class="mood" id="moodLine">Cargando a las mascotas…</div>
   </div>
   <div class="hbtns"><button class="bell" id="bell" type="button" aria-label="Novedades">Novedades<b id="bellCount"></b></button><button class="bell" id="logout" type="button">Salir</button></div>
@@ -166,7 +197,7 @@ body:not(.locked) #gate{display:none}
     <article class="pet me"><span class="tagme">Tú</span><div id="myView"></div></article>
     <article class="pet"><div id="partnerView"></div>
       <div class="quick">
-        <input id="reason" maxlength="120" placeholder="¿Por qué? (opcional)" aria-label="Motivo">
+        <input id="reason" maxlength="120" placeholder="¿Por qué? (opcional)" data-kph="¿Por qué se lo gana? ♡" aria-label="Motivo">
         <div class="qrow">
           <button type="button" class="q plus" data-q="1">+1</button><button type="button" class="q plus" data-q="5">+5</button><button type="button" class="q plus" data-q="10">+10</button>
         </div>
@@ -179,7 +210,7 @@ body:not(.locked) #gate{display:none}
 </section>
 
 <section class="band" id="tiendita">
-  <h2>Tiendita</h2>
+  <h2><span class="p-only">Tiendita</span><span class="k-only">Tiendita de mimos</span></h2>
   <ul class="feed" id="pending" style="margin-bottom:14px"></ul>
   <div class="shop" id="shop"></div>
   <form class="addrow" id="prizeForm" autocomplete="off">
@@ -324,8 +355,9 @@ function catSVG(t){
   <ellipse cx="100" cy="98" rx="48" ry="42" fill="${fur}"/>
   <path d="M92 60 v10 M100 58 v12 M108 60 v10" stroke="${dark}" stroke-width="3.5" stroke-linecap="round"/>
   ${t>=2?`<circle cx="70" cy="110" r="7" fill="#ff8fa3" opacity=".55"/><circle cx="130" cy="110" r="7" fill="#ff8fa3" opacity=".55"/>`:''}
-  ${eyes(t,80,120,92,ink)}
+  ${t===1||t===2 ? `<g class="blink">${eyes(t,80,120,92,ink)}</g>` : eyes(t,80,120,92,ink)}
   <path d="M95 104 h10 l-5 6z" fill="#ff7a9a"/>
+  ${t<4 ? `<g transform="rotate(${earA-12} 76 62)"><path d="M58 44 l-16 -10 v20z M58 44 l16 -10 v20z" fill="#ff5c9d"/><circle cx="58" cy="44" r="5" fill="#ff8fbd"/></g>` : ''}
   ${mouth(t,100,113,ink,true)}
   <path d="M70 108 L42 102 M70 114 L42 116 M130 108 L158 102 M130 114 L158 116" stroke="${ink}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
   ${extras(t, 32)}
@@ -417,7 +449,7 @@ async function unlock(p, h, rem){
   renderGate(); render(); window.scrollTo(0,0);
 }
 function logout(msg){
-  session = null; S.sessH = null; S.unread = 0; S.newIds.clear();
+  session = null; S.sessH = null; S.unread = 0; S.newIds.clear(); whimBuilt = false; $('#whim').innerHTML = '';
   try{ sessionStorage.removeItem('pkp'); localStorage.removeItem('pkp'); }catch(_){}
   G.step = 'pick'; G.pet = null; $('#banner').innerHTML = '';
   render(); renderGate(); updateBadge(); window.scrollTo(0,0);
@@ -478,7 +510,10 @@ function render(){
   const b = balances(), mine = session, tgt = other(mine);
   const mt = tierOf(b[mine]);
   document.body.dataset.mood = mt;
-  $('#moodLine').textContent = `${nickOf(mine)} · tu ánimo hoy: ${PET[mine].tiers[mt]}`;
+  const KPH = ['Gatita gruñona… se necesitan mimos urgentes','Modo siesta activado','Ronroneando bajito','¡Feliz, feliz, feliz!','Reina absoluta de los gatitos'];
+  $('#moodLine').textContent = mine === 'kitty' ? `Hola, ${nickOf(mine)} ♡ ${KPH[mt]}` : `${nickOf(mine)} · tu ánimo hoy: ${PET[mine].tiers[mt]}`;
+  $('#reason').placeholder = mine === 'kitty' ? $('#reason').dataset.kph : '¿Por qué? (opcional)';
+  buildWhim();
   const view = p => {
     const pts = b[p], t = tierOf(pts), nx = TMIN[t+1];
     const lo = t === 0 ? Math.min(pts, -20) : TMIN[t];
@@ -552,6 +587,48 @@ function toast(msg, action){
   $('#toasts').append(el);
   setTimeout(() => el.remove(), action ? 8000 : 5000);
 }
+const HEART = c => `<svg viewBox="0 0 24 24"><path d="M12 21 l-8.5 -8.5 a5.2 5.2 0 0 1 8.5 -6 a5.2 5.2 0 0 1 8.5 6z" fill="${c}"/></svg>`;
+const STAR = c => `<svg viewBox="0 0 24 24"><path d="M12 1 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="${c}"/></svg>`;
+const PAW = c => `<svg viewBox="0 0 24 24" fill="${c}"><ellipse cx="12" cy="15" rx="5" ry="4.2"/><circle cx="6" cy="9" r="2.3"/><circle cx="10" cy="6" r="2.3"/><circle cx="14" cy="6" r="2.3"/><circle cx="18" cy="9" r="2.3"/></svg>`;
+const WCOL = ['#ffffff','#ffd1e6','#ff8fbd','#fff3a8','#e8c8ff'];
+let whimBuilt = false;
+function buildWhim(){
+  if (whimBuilt || session !== 'kitty') return; whimBuilt = true;
+  const shapes = [HEART, STAR, PAW];
+  $('#whim').innerHTML = Array.from({length:16}, (_, i) => `<i style="left:${(i*6.3+Math.random()*4)%100}%;--s:${14+Math.random()*18}px;--d:${11+Math.random()*10}s;--l:${-Math.random()*20}s">${shapes[i%3](WCOL[i%5])}</i>`).join('');
+}
+function burst(x, y, n = 10){
+  if (session !== 'kitty') return;
+  for (let i = 0; i < n; i++){
+    const el = document.createElement('span'); el.className = 'burst';
+    const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 70;
+    el.style.left = (x - 11) + 'px'; el.style.top = (y - 11) + 'px';
+    el.style.setProperty('--x', Math.cos(a) * r + 'px'); el.style.setProperty('--y', Math.sin(a) * r - 30 + 'px'); el.style.setProperty('--r', (Math.random() * 120 - 60) + 'deg');
+    el.innerHTML = (i % 3 ? HEART : STAR)(WCOL[1 + i % 4]);
+    document.body.append(el); setTimeout(() => el.remove(), 950);
+  }
+}
+function purr(){
+  if (S.prefs.sound === false) return;
+  try{
+    audio = audio || new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain(), lfo = audio.createOscillator(), lg = audio.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 55; lfo.frequency.value = 24; lg.gain.value = 0.06;
+    lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(audio.destination);
+    const t0 = audio.currentTime; g.gain.setValueAtTime(0.07, t0); g.gain.linearRampToValueAtTime(0, t0 + 1.1);
+    o.start(t0); lfo.start(t0); o.stop(t0 + 1.15); lfo.stop(t0 + 1.15);
+  }catch(_){}
+}
+const MRR = ['¡prrr!','mrrp ♡','¡miau!','más mimos','prrrrr…'];
+function petTap(ev){
+  if (session !== 'kitty') return;
+  const fig = ev.target.closest('#myView .fig'); if (!fig) return;
+  burst(ev.clientX, ev.clientY, 12); purr();
+  fig.querySelector('.bubble')?.remove();
+  const b = document.createElement('span'); b.className = 'bubble'; b.textContent = MRR[Math.floor(Math.random()*MRR.length)];
+  fig.append(b); setTimeout(() => b.remove(), 1400);
+}
+document.addEventListener('click', petTap);
 function chime(good){
   if (S.prefs.sound === false) return;
   try{
@@ -627,7 +704,7 @@ async function addEvent(data){
   try{
     const ev = { ...data, byPet:session, by:me, at:Date.now() };
     const ref = await db.collection('events').add(ev);
-    toast(describe(ev), { label:'Deshacer', fn:() => ref.delete().catch(writeFail) });
+    toast(describe(ev) + (session === 'kitty' ? ' ♡' : ''), { label:'Deshacer', fn:() => ref.delete().catch(writeFail) });
     chime(data.type !== 'remove');
     mailPartner(describe(ev, true));
   }catch(err){ writeFail(err); }
@@ -645,7 +722,7 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('data-gback')){ G.step = 'pick'; return renderGate(); }
   if (t.hasAttribute('data-greset')){ G.step = 'reset'; return renderGate(); }
   if (!session) return;
-  if (t.dataset.q){ const n = Number(t.dataset.q); give(n > 0 ? 'add' : 'remove', Math.abs(n)); }
+  if (t.dataset.q){ const n = Number(t.dataset.q); if (n > 0){ const r = t.getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/2, 6 + n); } give(n > 0 ? 'add' : 'remove', Math.abs(n)); }
   else if (t.dataset.idea){ const [n,c] = IDEAS[t.dataset.idea]; $('#pName').value = n; $('#pCost').value = c; $('#pName').focus(); }
   else if (t.dataset.del){
     const k = 'del' + t.dataset.del;
@@ -654,7 +731,8 @@ document.addEventListener('click', e => {
   }
   else if (t.dataset.buy){
     const z = S.prizes.find(x => x.id === t.dataset.buy); if (!z) return;
-    if (balances()[session] < z.cost) return toast('No te alcanzan los puntos.');
+    if (balances()[session] < z.cost) return toast(session === 'kitty' ? 'Aún no te alcanzan, gatita ♡' : 'No te alcanzan los puntos.');
+    { const r = t.getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/2, 18); }
     addEvent({ type:'redeem', target:session, amount:Number(z.cost), prize:z.name, prizeId:z.id, status:'pendiente' });
   }
   else if (t.dataset.done){
